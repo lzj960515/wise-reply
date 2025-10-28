@@ -1,36 +1,62 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 智者回复助手 (Wise Reply)
 
-## Getting Started
+三位风格迥异的“智者”——苏格拉底、本杰明·富兰克林、卡尔·罗杰斯——帮你快速拆解那些让人烦躁的“简单问题”。直接把你的困惑写给他们，就能同时获得三份可直接复制的话术与背后的思路解析。
 
-First, run the development server:
+## 技术栈
+
+- [Next.js 15](https://nextjs.org/) App Router
+- Tailwind CSS v4 + 自定义暖色系皮肤
+- shadcn/ui 风格组件（Button、Card、Badge、Inputs）
+- [AI SDK](https://ai-sdk.dev/) + `@ai-sdk/anthropic` provider，结构化调用大模型
+- TypeScript、ESLint
+
+## 环境变量
+
+在根目录创建 `.env.local` 并配置：
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+# 必填：大模型 API Key
+AI_API_KEY="替换为你的 key"
+
+# 必填：与模型兼容的 API 基础地址，例如 GLM 4.6
+AI_API_BASE_URL="https://open.bigmodel.cn/api/paas/v4"
+
+# 选填：模型名称（默认为 GLM-4.6）
+AI_MODEL_NAME="GLM-4.6"
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+如果你沿用示例中的 Key，请务必替换成自己的安全凭证。
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 本地开发
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm install
+npm run dev
+```
 
-## Learn More
+打开 [http://localhost:3000](http://localhost:3000) 即可体验。顶部输入框写下问题、点击“发送给智者”即可看到卡片式回复。高级设置默认收起，需要更换阵容时再展开挑选最多 3 位智者。
 
-To learn more about Next.js, take a look at the following resources:
+运行 ESLint：
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npm run lint
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## API 说明
 
-## Deploy on Vercel
+- `GET /api/mentors`：返回当前可用智者及默认阵容。
+- `POST /api/generate-responses`：并发调用模型，按约定的 JSON Schema 返回结构化话术与思路。
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## 目录速览
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `app/page.tsx`：核心页面逻辑（单输入框、折叠的智者选择、横向结果卡片）。
+- `app/api/mentors`：智者列表与默认配置。
+- `app/api/generate-responses`：调用 AI SDK 并生成结构化结果。
+- `lib/prompts/*`：三位智者的系统提示词。
+- `components/ui/*`：复用的 UI 组件。
+
+## Todo / 迭代方向
+
+- 引入更多智者并开放自定义阵容。
+- 增加历史记录持久化与收藏功能。
+- 支持根据问题自动推荐最合适的智者。
